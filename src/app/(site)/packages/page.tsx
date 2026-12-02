@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -8,6 +9,7 @@ import { AutoSubmitSelect } from "@/components/packages/auto-submit-select";
 import { PackageGrid } from "@/components/packages/package-card";
 import { CtaBox, PageBanner } from "@/components/site/section";
 import { JsonLd } from "@/components/seo/json-ld";
+import { mainPlaces } from "@/content/places";
 import { siteImages } from "@/content/site-images";
 import { strings } from "@/content/strings";
 import { getSiteUrl } from "@/lib/site";
@@ -121,6 +123,9 @@ async function PackageCatalogue({ filters }: { filters: PackageFilters }) {
     getPackageFilterOptions(),
   ]);
 
+  const unfiltered = !filters.activity && !filters.destination && !filters.duration;
+  if (packages.length === 0 && unfiltered) return <CustomRoutesPanel />;
+
   const chipClass = (active: boolean) =>
     cn(
       "inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
@@ -201,5 +206,58 @@ async function PackageCatalogue({ filters }: { filters: PackageFilters }) {
         <PackageGrid packages={packages} />
       </div>
     </>
+  );
+}
+
+/** Shown while no ready-made journeys are published: the tour builder is the main way to book. */
+function CustomRoutesPanel() {
+  return (
+    <div className="rounded-[1.5rem] border border-line bg-white p-6 shadow-card sm:p-9">
+      <div className="mx-auto max-w-xl text-center">
+        <h2 className="font-heading text-[1.625rem] font-bold text-balance text-ink">
+          {strings.packages.customTitle}
+        </h2>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-stone">
+          {strings.packages.customBody}
+        </p>
+        <p className="mt-6 text-xs font-bold tracking-[0.16em] text-teal-deep uppercase">
+          {strings.packages.customPick}
+        </p>
+      </div>
+      <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {mainPlaces.map((place) => (
+          <li key={place.slug}>
+            <Link
+              href={`/tour-builder?places=${place.slug}`}
+              className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-navy"
+            >
+              <Image
+                src={place.image.src}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 220px, 45vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,37,54,0.85),transparent_55%)]"
+              />
+              <span className="absolute inset-x-3 bottom-3 text-white">
+                <span className="block font-heading text-base font-bold">{place.name}</span>
+                <span className="block text-xs text-white/75">{place.region}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <Link href="/tour-builder" className="btn-primary">
+          {strings.packages.emptyBuilder}
+        </Link>
+        <Link href="/contact" className="btn-outline">
+          {strings.nav.contact}
+        </Link>
+      </div>
+    </div>
   );
 }

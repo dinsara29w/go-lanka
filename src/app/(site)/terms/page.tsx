@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { LegalPage } from "@/components/site/legal-page";
+import { termsOfUse } from "@/content/legal";
 
 export const metadata: Metadata = {
-  title: "Terms",
-  description: "Booking, cancellation, payment, liability and photo-submission terms.",
+  title: "Terms and conditions",
+  description:
+    "The terms for using the Go Lanka website, the AI tour builder, quotations and bookings.",
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
-  return (
-    <PagePlaceholder
-      title="Terms"
-      description="Booking, cancellation, payment, liability and photo-submission terms require client and legal approval before launch."
-    />
-  );
+  return <LegalPage doc={termsOfUse} />;
 }

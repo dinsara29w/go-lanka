@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
@@ -193,7 +194,7 @@ export function BookingSection({
           {strings.booking.noAvailability}
         </p>
         <Button asChild className="mt-4" variant="outline">
-          <a href="/contact">{strings.nav.contact}</a>
+          <Link href="/contact">{strings.nav.contact}</Link>
         </Button>
       </section>
     );

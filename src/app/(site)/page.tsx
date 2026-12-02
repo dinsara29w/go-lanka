@@ -192,26 +192,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* JOURNEYS */}
-      <section className={cn("pt-24", sectionPad)}>
-        <div className={wrap}>
-          <SectionHeading
-            align="left"
-            eyebrow={strings.home.journeysEyebrow}
-            title={strings.home.journeysHeading}
-            accent={strings.home.journeysAccent}
-            intro={packages.length > 0 ? strings.home.journeysIntro : strings.home.featuredEmpty}
-            action={
-              <Link href="/packages" className="btn-outline btn-sm shrink-0">
-                {strings.home.viewAllPackages}
-              </Link>
-            }
-          />
-          <div className="mt-9">
-            <PackageGrid packages={packages} />
+      {/* JOURNEYS: only when the team has published ready-made routes */}
+      {packages.length > 0 ? (
+        <section className={cn("pt-24", sectionPad)}>
+          <div className={wrap}>
+            <SectionHeading
+              align="left"
+              eyebrow={strings.home.journeysEyebrow}
+              title={strings.home.journeysHeading}
+              accent={strings.home.journeysAccent}
+              intro={strings.home.journeysIntro}
+              action={
+                <Link href="/packages" className="btn-outline btn-sm shrink-0">
+                  {strings.home.viewAllPackages}
+                </Link>
+              }
+            />
+            <div className="mt-9">
+              <PackageGrid packages={packages} />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* HOW IT WORKS */}
       <section className={cn("mt-24 bg-band py-20", sectionPad)}>

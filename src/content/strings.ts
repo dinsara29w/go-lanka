@@ -11,8 +11,6 @@ export const strings = {
     notFoundTitle: "Page not found",
     notFoundBody: "The page you are looking for does not exist or has moved.",
     backHome: "Back to home",
-    comingSoon: "Coming soon",
-    placeholderNote: "TODO: client to confirm final content for this page.",
   },
   nav: {
     home: "Home",
@@ -224,10 +222,14 @@ export const strings = {
     similarAccent: "journeys",
     detailCtaHeading: "Like this route?",
     detailCtaBody: "Tell us your dates and we will confirm availability and price.",
-    emptyTitle: "Ready-made journeys are coming soon",
+    emptyTitle: "No journeys match these filters",
     emptyBody:
-      "Our team is preparing the first routes. Until then you can build your own in the AI tour builder, or message us and we will plan one for you.",
+      "Try a different destination or duration, or build your own route in a few minutes with the AI tour builder.",
     emptyBuilder: "Build my own route",
+    customTitle: "Every route is built around you",
+    customBody:
+      "Choose the places you want to see and the AI tour builder drafts a day-by-day route with distances, hotels, a vehicle and a price estimate. You get a PDF quotation in minutes, and our team checks it before you book.",
+    customPick: "Pick a place to start",
     featuredLabel: "Featured",
     from: "From",
     durationLabel: "Duration",
@@ -436,7 +438,7 @@ export const strings = {
     filterLabel: "Filter photos by journey",
     ctaHeading: "Want your photos here?",
     ctaBody: "Take a trip with us and share your best shots.",
-    empty: "No approved photos yet.",
+    empty: "No guest photos yet. Be the first to share one below.",
     submitHeading: "Share a photo",
     submitIntro:
       "Upload a JPEG, PNG or WebP image up to 5 MB. Photos are reviewed before appearing on the site.",
@@ -481,6 +483,9 @@ export const strings = {
     ctaHeading: "Your story could be next",
     ctaBody: "Tell us your dates and we reply with a route and a price.",
     empty: "No reviews have been published yet.",
+    emptyTitle: "Our first guest stories are on the way",
+    emptyBody:
+      "We only publish reviews from travellers who have been on a trip with us. Plan yours now and tell us how it went.",
     verified: "Verified traveller",
     rating: "Rating",
     basedOn: "based on",
@@ -509,16 +514,14 @@ export const strings = {
     viewFullMap: "Open the full map",
     regionLabel: "district",
     loading: "Loading map…",
-    todoGeometry:
-      "TODO: client to confirm map region labelling and any destination coverage before launch.",
   },
   about: {
     eyebrow: "About",
     heading: "A local team behind every trip",
     intro: "We help travellers see Sri Lanka through thoughtful routes and direct communication.",
     storyTitle: "Our story",
-    storyBody: "TODO: client to confirm the company story, team details, and service promise.",
-    storyTodo: "TODO: client to confirm this section before launch.",
+    storyBody:
+      "Go Lanka plans private tours across Sri Lanka. Every trip is built around the people travelling: the places they want to see, the pace they like and the budget they have. You get a real person to talk to before, during and after your trip, a driver who knows the roads and hotels chosen to suit the route. Our AI route planner gives you a first draft and a price estimate in minutes, and our team checks every route and price before you book.",
     howTitle: "How we work",
     howBody:
       "Start with a published itinerary or tell us what you have in mind. We will shape the route around your interests, pace, and travel dates, then confirm the details directly with you.",
@@ -570,7 +573,8 @@ export const strings = {
     directEmail: "Email",
     directPhone: "Phone",
     directWhatsApp: "WhatsApp",
-    detailsPlaceholder: "TODO: client to confirm contact details in site settings.",
+    detailsPlaceholder:
+      "Send us a message with the form and a person on our team will reply. You can also build a route in the AI tour builder and get a quotation PDF straight away.",
     fieldsRequired: "Required fields",
     verificationError:
       "Verification could not load. Please refresh the page or use the direct contact details.",
@@ -951,16 +955,11 @@ export const strings = {
     privacy: "Privacy",
     terms: "Terms",
     copyright: "All rights reserved.",
-    contactPlaceholder: "TODO: client to confirm contact details.",
   },
   whatsapp: {
     label: "Chat on WhatsApp",
     defaultMessage: "Hello, I would like to ask about a Sri Lanka tour.",
     packageMessage: "Hello, I would like to ask about {package}.",
-  },
-  // TODO: client to confirm production contact details in site settings.
-  placeholders: {
-    contact: "TODO: client to confirm",
   },
 } as const;
 

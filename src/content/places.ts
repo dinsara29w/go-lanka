@@ -24,7 +24,7 @@ export const mainPlaces: MainPlace[] = [
     blurb: "The busy capital: seafront, markets, temples and a food scene.",
     lat: 6.9271,
     lng: 79.8612,
-    image: { src: "/places/colombo.jpg", alt: "Colombo skyline and seafront" },
+    image: { src: "/places/colombo.jpg", alt: "Sunset over the sea at Galle Face, Colombo" },
   },
   {
     slug: "pinnawala",
