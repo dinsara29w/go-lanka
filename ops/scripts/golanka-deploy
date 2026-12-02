@@ -80,12 +80,19 @@ if grep -rqE "server_name[^;]*[[:space:]]$DOMAIN[[:space:];]" /etc/nginx --exclu
 fi
 ok "no other nginx site uses $DOMAIN"
 
+if systemctl list-unit-files 2>/dev/null | grep -q '^go-lanka-demo\.service'; then
+  die "An old Go Lanka DEMO is still installed here (go-lanka-demo.service). It uses the same database role names. Remove it first: go into the OLD demo folder and run 'sudo bash scripts/vps-demo.sh remove', then run this again."
+fi
 command -v psql >/dev/null || die "PostgreSQL client not found."
 id postgres >/dev/null 2>&1 || die "No 'postgres' system user: this script expects PostgreSQL installed on this server."
 pg_isready -q -h 127.0.0.1 -p 5432 || die "PostgreSQL is not answering on 127.0.0.1:5432."
 PGV="$(sudo -u postgres psql -X -Atqc 'show server_version_num')"
 [ "$PGV" -ge 140000 ] || die "PostgreSQL 14 or newer is required (found version number $PGV)."
 ok "PostgreSQL $((PGV / 10000)) is running; Go Lanka will add its own database and roles only"
+if [ ! -f "$ENV_FILE" ] && [ "$(sudo -u postgres psql -X -Atqc "SELECT 1 FROM pg_database WHERE datname='go_lanka_dev'")" = 1 ]; then
+  die "The old demo database 'go_lanka_dev' still exists. Remove the demo first ('sudo bash scripts/vps-demo.sh remove' in the old demo folder), then run this again."
+fi
+
 
 SERVER_IP="$(curl -4fsS --max-time 8 https://ifconfig.me 2>/dev/null || true)"
 [ -n "$SERVER_IP" ] || SERVER_IP="$(hostname -I | awk '{print $1}')"
