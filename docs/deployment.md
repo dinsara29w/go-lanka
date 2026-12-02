@@ -4,6 +4,23 @@ This is the production runbook for the Contabo VPS and purchased domain. It is w
 
 Do not place production secrets in the repository. Run the commands below as an administrator on the VPS.
 
+## Shared VPS with nginx (golankajourneys.com)
+
+The server that hosts the client's other projects already runs nginx, PostgreSQL and pm2, so the Caddy layout below is not used there. `ops/scripts/golanka-deploy` installs Go Lanka next to them without changing them:
+
+- own user `golanka`, own Node.js 24 in `/opt/golanka/node`, app on `127.0.0.1:3100`
+- own database `golanka_prod` and `golanka_*` roles inside the existing PostgreSQL
+- one new nginx site file (`/etc/nginx/sites-available/golanka`), tested before every reload
+- Let's Encrypt certificate through certbot (webroot), `TRUST_PROXY=caddy` because nginx overwrites `X-Forwarded-For`
+
+```bash
+sudo ./ops/scripts/golanka-deploy check   # read-only
+sudo ./ops/scripts/golanka-deploy         # deploy, or ship an update
+sudo ./ops/scripts/golanka-deploy remove
+```
+
+Prerequisite: the DNS A records for the domain and `www` point at the server. Cloudflare is optional; real Turnstile keys are still needed (a free Cloudflare account is enough, no DNS change).
+
 ## 1. Target topology
 
 ```text
