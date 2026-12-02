@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
 
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { LegalPage } from "@/components/site/legal-page";
+import { privacyPolicy } from "@/content/legal";
 
 export const metadata: Metadata = {
-  title: "Privacy",
+  title: "Privacy policy",
   description:
-    "How booking enquiries, email delivery, AI itineraries and photo submissions are handled.",
+    "What personal information Go Lanka collects, why, who sees it and your choices, including how the AI tour builder uses your answers.",
   alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
-  return (
-    <PagePlaceholder
-      title="Privacy policy"
-      description="A legally reviewed privacy policy is required before launch. It will describe booking data, email delivery, AI processing, retention and data-subject requests."
-    />
-  );
+  return <LegalPage doc={privacyPolicy} />;
 }

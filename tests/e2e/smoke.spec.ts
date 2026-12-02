@@ -45,7 +45,7 @@ test("packages page renders with a usable catalogue state", async ({ page }) => 
   await page.goto("/packages");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Tour packages");
 
-  const emptyState = page.getByText("Ready-made journeys are coming soon");
+  const emptyState = page.getByText("Every route is built around you");
   if ((await emptyState.count()) > 0) {
     await expect(emptyState).toBeVisible();
   } else {
@@ -159,13 +159,53 @@ test("skip link is the first focus target and moves focus to main content", asyn
 
 test("package filters and contact form fields have accessible names", async ({ page }) => {
   await page.goto("/packages");
-  await expect(page.getByLabel("Destination")).toBeVisible();
-  await expect(page.getByLabel("Activity")).toBeVisible();
-  await expect(page.getByLabel("Duration")).toBeVisible();
+  // With no published journeys the page shows the tour-builder panel instead of filters.
+  if ((await page.getByText("Every route is built around you").count()) === 0) {
+    await expect(page.getByLabel("Destination")).toBeVisible();
+    await expect(page.getByLabel("Activity")).toBeVisible();
+    await expect(page.getByLabel("Duration")).toBeVisible();
+  }
 
   await page.goto("/contact");
   await expect(page.getByLabel("Your name")).toBeVisible();
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByLabel("Phone or WhatsApp (optional)")).toBeVisible();
   await expect(page.getByLabel("How can we help?")).toBeVisible();
+});
+
+test("unknown addresses answer with a real 404 inside the site layout", async ({ page }) => {
+  const response = await page.goto("/this-page-does-not-exist");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Page not found");
+  await expect(page.getByRole("link", { name: "Plan my trip" }).first()).toBeVisible();
+});
+
+test("public pages have no placeholder text", async ({ page }) => {
+  for (const path of [
+    "/",
+    "/packages",
+    "/map",
+    "/photos",
+    "/reviews",
+    "/travel-info",
+    "/about",
+    "/contact",
+    "/tour-builder",
+    "/credits",
+    "/privacy",
+    "/terms",
+  ]) {
+    await page.goto(path);
+    const text = await page.locator("body").innerText();
+    expect(text, path).not.toMatch(/TODO|coming soon|lorem ipsum|example\.com/i);
+  }
+});
+
+test("privacy policy and terms have real content", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Privacy policy");
+  await expect(page.getByRole("heading", { name: /The AI tour builder/ })).toBeVisible();
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Terms and conditions");
+  await expect(page.getByRole("heading", { name: /AI itineraries and quotations/ })).toBeVisible();
 });

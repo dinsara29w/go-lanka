@@ -188,9 +188,11 @@ export function MapExplorer({ destinations }: { destinations: MapDestination[] }
                           {destination.description}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs font-semibold text-brand">
-                        {count} {count === 1 ? strings.site.journey : strings.site.journeys}
-                      </span>
+                      {count > 0 ? (
+                        <span className="shrink-0 text-xs font-semibold text-brand">
+                          {count} {count === 1 ? strings.site.journey : strings.site.journeys}
+                        </span>
+                      ) : null}
                     </button>
 
                     {open ? (
