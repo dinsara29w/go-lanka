@@ -29,7 +29,7 @@ export default async function MapPage() {
       <CtaBox
         title={strings.map.ctaHeading}
         body={strings.map.ctaBody}
-        href="/contact"
+        href="/tour-builder"
         label={strings.site.planTrip}
       />
     </>

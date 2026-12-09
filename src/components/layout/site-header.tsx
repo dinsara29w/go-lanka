@@ -7,7 +7,7 @@ import { NavLink } from "@/components/layout/nav-link";
 import { strings } from "@/content/strings";
 
 // Only the essentials live up here. Reviews, gallery, travel info and contact are in the footer;
-// "Plan my trip" goes to the contact page, and the logo goes home.
+// "Plan my trip" goes to the AI tour builder, and the logo goes home.
 const navigation = [
   { href: "/packages", label: strings.nav.packages },
   { href: "/tour-builder", label: strings.nav.tourBuilder },
@@ -32,7 +32,7 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <CurrencySwitcher />
-          <Link href="/contact" className="btn-gold btn-sm">
+          <Link href="/tour-builder" className="btn-gold btn-sm">
             {strings.site.planTrip}
           </Link>
         </div>
@@ -51,7 +51,7 @@ export function SiteHeader() {
               ))}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line px-1 pt-3">
                 <CurrencySwitcher />
-                <Link href="/contact" className="btn-gold btn-sm">
+                <Link href="/tour-builder" className="btn-gold btn-sm">
                   {strings.site.planTrip}
                 </Link>
               </div>

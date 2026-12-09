@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { strings } from "@/content/strings";
 import { currencyFromCountry, parseCurrency, type Currency } from "@/lib/currency";
 import { getSiteUrl, SITE_NAME } from "@/lib/site";
+import { DEFAULT_WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { getLatestExchangeRates } from "@/server/repositories/exchange-rates";
 import { getSiteSettings } from "@/server/repositories/site-settings";
 
@@ -52,7 +53,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
         <SiteFooter settings={settings} />
-        <WhatsAppButton number={settings?.whatsappNumber ?? null} />
+        <WhatsAppButton number={settings?.whatsappNumber || DEFAULT_WHATSAPP_NUMBER} />
         <JsonLd data={travelAgency} />
       </div>
     </CurrencyProvider>

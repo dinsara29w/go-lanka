@@ -127,7 +127,7 @@ export default async function PhotosPage({
       <CtaBox
         title={strings.photos.ctaHeading}
         body={strings.photos.ctaBody}
-        href="/contact"
+        href="/tour-builder"
         label={strings.site.planTrip}
       />
     </>
