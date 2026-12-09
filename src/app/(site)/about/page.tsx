@@ -102,7 +102,7 @@ export default function AboutPage() {
       <CtaBox
         title={strings.about.ctaTitle}
         body={strings.about.ctaBody}
-        href="/contact"
+        href="/tour-builder"
         label={strings.site.planTrip}
       />
     </>

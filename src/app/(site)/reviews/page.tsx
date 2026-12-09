@@ -95,7 +95,7 @@ export default async function ReviewsPage() {
         <CtaBox
           title={strings.reviews.ctaHeading}
           body={strings.reviews.ctaBody}
-          href="/contact"
+          href="/tour-builder"
           label={strings.site.planTrip}
         />
       ) : null}

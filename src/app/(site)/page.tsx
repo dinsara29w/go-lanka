@@ -99,7 +99,7 @@ export default async function HomePage() {
               {strings.home.heroBody}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/contact" className="btn-gold">
+              <Link href="/tour-builder" className="btn-gold">
                 {strings.site.planTrip}
               </Link>
               <Link href="/packages" className="btn-outline-light">
