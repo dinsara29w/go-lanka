@@ -321,6 +321,10 @@ export const strings = {
     kmIncluded: "{km} km/day included",
     noVehicleFits:
       "None of our vehicles seats your whole group. The team will confirm transport with you.",
+    needMoreDays:
+      "{places} places need at least {days} days (one day each, plus the return to Colombo). We will fit in as many as we can, or add days to include them all.",
+    skippedPlaces:
+      "These places did not fit into your number of days, so they are not in this plan: {places}. Add more days to include them.",
     tooSmall: "Too small for {n} travellers",
     tryDriver: 'Choose "With a driver" to see larger vehicles.',
     perNight: "per person / night",

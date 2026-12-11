@@ -42,6 +42,7 @@ type TourResult = {
   selectedPackage: { title: string; slug: string } | null;
   distanceKm: number;
   vehicleName: string | null;
+  skippedPlaces?: string[];
 };
 
 const inputClass = "field mt-1.5 placeholder:text-stone/70";
@@ -98,6 +99,10 @@ export function TourBuilderExperience({
     fittingVehicles.find((vehicle) => vehicle.id === pickedVehicleId)?.id ??
     fittingVehicles[0]?.id ??
     null;
+  // A tour is Colombo, one day per chosen place, and the return to Colombo.
+  const otherPlaces = locations.filter((slug) => slug !== "colombo").length;
+  const neededDays = otherPlaces + 1;
+  const placesNeedMoreDays = days < neededDays;
   const [token, setToken] = useState<string | null>(null);
   const [widgetKey, setWidgetKey] = useState(0);
   const [building, setBuilding] = useState(false);
@@ -619,6 +624,13 @@ export function TourBuilderExperience({
               {strings.tourBuilder.pickOne}
             </p>
           ) : null}
+          {placesNeedMoreDays ? (
+            <p role="note" className="rounded-xl bg-gold/15 p-3 text-center text-xs text-ink">
+              {strings.tourBuilder.needMoreDays
+                .replace("{days}", String(neededDays))
+                .replace("{places}", String(otherPlaces))}
+            </p>
+          ) : null}
           <p className="text-center text-xs leading-5 text-stone">
             {strings.tourBuilder.reviewNote}
           </p>
@@ -738,6 +750,12 @@ function TourResultView({
           </div>
         </dl>
       </div>
+
+      {result.skippedPlaces && result.skippedPlaces.length > 0 ? (
+        <p role="note" className="rounded-2xl bg-gold/15 p-4 text-sm text-ink">
+          {strings.tourBuilder.skippedPlaces.replace("{places}", result.skippedPlaces.join(", "))}
+        </p>
+      ) : null}
 
       <TourMapPins destinationSlugs={destinationSlugs} destinations={destinations} />
 
