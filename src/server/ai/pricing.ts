@@ -35,6 +35,9 @@ export type VehicleRate = {
   includedKmPerDay: number;
 };
 
+/** Formats an amount given in LKR (the site currency, or LKR itself). */
+export type Money = (amountLkr: number) => string;
+
 export type QuoteBreakdown = {
   /** The published package the AI used as the route basis (not priced); null when none fits. */
   package: { id: string; title: string; slug: string } | null;
@@ -183,7 +186,7 @@ export function computeQuote(input: {
 }
 
 /** One-line hotel summary for the PDF and quote email. */
-export function describeStay(breakdown: QuoteBreakdown): string {
+export function describeStay(breakdown: QuoteBreakdown, money: Money = formatLkr): string {
   const { stay } = breakdown;
   const sign = stay.boardPercent > 0 ? "+" : "";
   const board =
@@ -191,26 +194,26 @@ export function describeStay(breakdown: QuoteBreakdown): string {
       ? BOARD_LABELS[stay.board]
       : `${BOARD_LABELS[stay.board]} ${sign}${stay.boardPercent}%`;
   return (
-    `${BUDGET_LABELS[stay.tier]} hotels — ${formatLkr(stay.ratePerPersonNightLkr)} per person per night ` +
+    `${BUDGET_LABELS[stay.tier]} hotels — ${money(stay.ratePerPersonNightLkr)} per person per night ` +
     `× ${stay.nights} nights × ${stay.travellerUnits} traveller units, ${board}`
   );
 }
 
 /** One-line transport summary for the PDF and quote email. */
-export function describeRide(breakdown: QuoteBreakdown): string {
+export function describeRide(breakdown: QuoteBreakdown, money: Money = formatLkr): string {
   const { ride } = breakdown;
   if (!ride.vehicleName) return "To be confirmed by the team";
   const parts: string[] = [];
   if (ride.dailyLkr > 0) {
-    parts.push(`${ride.days} days × ${formatLkr(ride.dailyRateLkr)}`);
+    parts.push(`${ride.days} days × ${money(ride.dailyRateLkr)}`);
   }
   if (ride.mode === "self_drive") {
     parts.push(`${ride.includedKm} km included`);
     if (ride.distanceLkr > 0) {
-      parts.push(`${ride.chargedKm} extra km × ${formatLkr(ride.perKmRateLkr)}`);
+      parts.push(`${ride.chargedKm} extra km × ${money(ride.perKmRateLkr)}`);
     }
   } else {
-    parts.push(`${ride.chargedKm} km × ${formatLkr(ride.perKmRateLkr)}`);
+    parts.push(`${ride.chargedKm} km × ${money(ride.perKmRateLkr)}`);
   }
   return `${ride.vehicleName} (${VEHICLE_MODE_LABELS[ride.mode].toLowerCase()}) — ${parts.join(" + ")}`;
 }

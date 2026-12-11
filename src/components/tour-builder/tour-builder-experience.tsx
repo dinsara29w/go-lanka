@@ -9,7 +9,7 @@ import { cn } from "cn";
 import { TurnstileWidget } from "@/components/security/turnstile-widget";
 import { TourMapPins } from "@/components/tour-builder/tour-map-pins";
 import { strings } from "@/content/strings";
-import { Price } from "@/components/currency/currency-provider";
+import { Price, useCurrency } from "@/components/currency/currency-provider";
 import {
   BOARD_LABELS,
   BOARD_TYPES,
@@ -674,6 +674,7 @@ function TourResultView({
   siteKey: string | null;
   onStartOver: () => void;
 }) {
+  const { currency } = useCurrency();
   const destinationSlugs = result.itinerary.days.map((day) => day.destination_slug);
   const destinationNames = new Map(destinations.map((item) => [item.slug, item.name]));
 
@@ -701,7 +702,7 @@ function TourResultView({
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             {result.pdfUrl ? (
-              <a href={result.pdfUrl} download className="btn-gold">
+              <a href={`${result.pdfUrl}?currency=${currency}`} download className="btn-gold">
                 {strings.tourBuilder.downloadPdf}
               </a>
             ) : null}

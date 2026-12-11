@@ -2,13 +2,15 @@ import "server-only";
 
 import { z } from "zod";
 
+import type { Currency } from "@/lib/currency";
+
 import {
   generatedItinerarySchema,
   type GeneratedItinerary,
   type TourBuilderRequest,
 } from "@/lib/validation/tour-builder";
 import { getTourBuilderContext, type TourBuilderContext } from "@/server/ai/context";
-import { generateItineraryPdf } from "@/server/ai/pdf";
+import { renderQuotationPdf, type QuotationSource } from "@/server/ai/quotation-pdf";
 import { computeQuote, vehiclesForParty } from "@/server/ai/pricing";
 import { generateBookingReference } from "@/server/bookings/reference";
 import { getPublicPool } from "@/server/db/pools";
@@ -207,6 +209,8 @@ export async function generateTourBuilderResult(input: {
   quiz: TourBuilderRequest;
   ipHash: string;
   requestId: string;
+  /** The traveller's site currency; the PDF prices use it. */
+  currency: Currency;
   onProgress?: (stage: string) => void;
 }): Promise<TourBuilderResult> {
   const context = await getTourBuilderContext();
@@ -342,24 +346,41 @@ export async function generateTourBuilderResult(input: {
   input.onProgress?.("preparing your PDF quotation");
   let pdfUrl: string | null = null;
   try {
-    const pdf = await generateItineraryPdf({
-      quiz: { ...input.quiz, notes: input.quiz.notes ?? undefined },
+    const source: QuotationSource = {
+      // Only the trip answers: the spam-check token must never be stored.
+      quiz: {
+        locations: input.quiz.locations,
+        budget: input.quiz.budget,
+        board: input.quiz.board,
+        selfDrive: input.quiz.selfDrive,
+        days: input.quiz.days,
+        nights: input.quiz.nights,
+        adults: input.quiz.adults,
+        children: input.quiz.children,
+        travelMonth: input.quiz.travelMonth,
+        notes: input.quiz.notes ?? undefined,
+      },
       itinerary,
       breakdown,
       totalLkr: breakdown.totalLkr,
       reference,
       packageTitle: selectedPackage?.title ?? null,
-      destinations: context.destinations,
       whatsapp: rates.adminWhatsAppNumber,
-    });
+      currency: input.currency,
+    };
+    const pdf = await renderQuotationPdf(source, input.currency);
     const filePath = await savePrivatePdf(pdf);
     const token = generateToken(32);
-    await pool.query("SELECT create_tour_document($1::uuid, $2::text, $3::text, $4::timestamptz)", [
-      sessionId,
-      hashToken(token),
-      filePath,
-      new Date(Date.now() + 30 * 86_400_000).toISOString(),
-    ]);
+    await pool.query(
+      "SELECT create_tour_document($1::uuid, $2::text, $3::text, $4::timestamptz, $5::jsonb)",
+      [
+        sessionId,
+        hashToken(token),
+        filePath,
+        new Date(Date.now() + 30 * 86_400_000).toISOString(),
+        JSON.stringify(source),
+      ],
+    );
     pdfUrl = `/tour-builder/pdf/${token}`;
   } catch (error) {
     getLogger().error(

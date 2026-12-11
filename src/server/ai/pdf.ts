@@ -19,7 +19,14 @@ import {
   type RGB,
 } from "pdf-lib";
 
-import { formatLkr } from "@/lib/currency";
+import {
+  CURRENCY_NAMES,
+  formatConvertedPrice,
+  formatLkr,
+  lkrPerUnit,
+  type Currency,
+  type ExchangeRates,
+} from "@/lib/currency";
 import { BOARD_LABELS, BUDGET_LABELS, type BoardType, type BudgetTier } from "@/lib/tour-builder";
 import type { GeneratedItinerary } from "@/lib/validation/tour-builder";
 import { findMainPlace } from "@/content/places";
@@ -82,7 +89,7 @@ const MONTHS = [
   "December",
 ];
 
-function safeText(value: string): string {
+export function safeText(value: string): string {
   return value
     .replaceAll("‘", "'")
     .replaceAll("’", "'")
@@ -92,7 +99,7 @@ function safeText(value: string): string {
     .replaceAll("—", "-")
     .replaceAll("…", "...")
     .replaceAll("×", "x")
-    .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, "?");
+    .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF\u20AC]/g, "?");
 }
 
 type Fonts = {
@@ -222,7 +229,16 @@ export async function generateItineraryPdf(input: {
   adminNotes?: string | null;
   /** The team's WhatsApp number, shown under "next steps". */
   whatsapp?: string | null;
+  /** Currency the prices are shown in (the traveller's site currency). Defaults to LKR. */
+  currency?: Currency;
+  /** Exchange rates for converting from LKR; without them the PDF stays in LKR. */
+  rates?: ExchangeRates | null;
 }): Promise<Buffer> {
+  const rate = lkrPerUnit(input.currency ?? "LKR", input.rates ?? null);
+  // Same fallback as the website's <Price>: no usable rate means LKR, never a wrong number.
+  const currency: Currency = rate === null ? "LKR" : (input.currency ?? "LKR");
+  const money = (amountLkr: number) =>
+    formatConvertedPrice(amountLkr, currency, input.rates ?? null) ?? formatLkr(amountLkr);
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Go Lanka quotation ${input.reference}`);
   pdf.setAuthor("Go Lanka");
@@ -502,18 +518,11 @@ export async function generateItineraryPdf(input: {
     GOLD,
     1.6,
   );
-  text(formatLkr(input.totalLkr), MARGIN + 28, panelY + 36, 34, f.head, WHITE);
+  text(money(input.totalLkr), MARGIN + 28, panelY + 36, 34, f.head, WHITE);
   const inclTx = `${BUDGET_LABELS[input.quiz.budget]} hotels, ${BOARD_LABELS[input.quiz.board].toLowerCase()}, and transport.`;
   const rightX = MARGIN + CW - 26;
   if (travellers > 0) {
-    textRight(
-      `${formatLkr(Math.round(input.totalLkr / travellers))}`,
-      rightX,
-      panelY + 56,
-      16,
-      f.head,
-      WHITE,
-    );
+    textRight(`${money(input.totalLkr / travellers)}`, rightX, panelY + 56, 16, f.head, WHITE);
     textRight("per traveller", rightX, panelY + 40, 8.5, f.body, hex("#b9d2de"));
   }
   text(inclTx, MARGIN + 28, panelY + 14, 8.5, f.body, hex("#b9d2de"));
@@ -1041,13 +1050,15 @@ export async function generateItineraryPdf(input: {
     "04",
     "Your investment",
     "What the tour is expected to cost",
-    "All prices are in Sri Lankan rupees (LKR) and are an estimate based on the choices you made.",
+    currency === "LKR"
+      ? "All prices are in Sri Lankan rupees (LKR) and are an estimate based on the choices you made."
+      : `Prices are shown in ${CURRENCY_NAMES[currency]} (${currency}), converted from Sri Lankan rupees at about LKR ${Math.round(rate ?? 0)} per ${currency}. They are an estimate and may change with the exchange rate.`,
   );
   const bd = input.breakdown;
   const rows: Array<{ label: string; detail: string; amount: number }> = bd.stay
     ? [
-        { label: "Hotels", detail: describeStay(bd), amount: bd.stay.subtotalLkr },
-        { label: "Transport", detail: describeRide(bd), amount: bd.ride.subtotalLkr },
+        { label: "Hotels", detail: describeStay(bd, money), amount: bd.stay.subtotalLkr },
+        { label: "Transport", detail: describeRide(bd, money), amount: bd.ride.subtotalLkr },
       ]
     : [];
   for (const row of rows) {
@@ -1057,7 +1068,7 @@ export async function generateItineraryPdf(input: {
     rr(MARGIN, y - rowH, CW, rowH, 10, { color: TINT });
     text(row.label, MARGIN + 18, y - 24, 13, f.head, NAVY);
     lines.forEach((line, i) => text(line, MARGIN + 18, y - 42 - i * 13, 9, f.body, MUTED));
-    textRight(formatLkr(row.amount), MARGIN + CW - 18, y - 26, 13, f.head, NAVY);
+    textRight(money(row.amount), MARGIN + CW - 18, y - 26, 13, f.head, NAVY);
     y -= rowH + 10;
   }
   ensure(86);
@@ -1072,7 +1083,7 @@ export async function generateItineraryPdf(input: {
     f.body,
     hex("#b9d2de"),
   );
-  textRight(formatLkr(input.totalLkr), MARGIN + CW - 26, y - 48, 26, f.head, WHITE);
+  textRight(money(input.totalLkr), MARGIN + CW - 26, y - 48, 26, f.head, WHITE);
   y -= 72 + 22;
 
   // Included / not included.

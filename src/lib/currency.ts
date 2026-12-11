@@ -1,6 +1,13 @@
 export const CURRENCIES = ["LKR", "USD", "EUR", "GBP"] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
+export const CURRENCY_NAMES: Record<Currency, string> = {
+  LKR: "Sri Lankan rupees",
+  USD: "US dollars",
+  EUR: "euros",
+  GBP: "British pounds",
+};
+
 export type ExchangeRates = {
   usd: number;
   eur: number;
@@ -44,6 +51,22 @@ export function currencyFromCountry(country: string | null | undefined): Currenc
     default:
       return null;
   }
+}
+
+/**
+ * The currency a visitor sees: their saved choice, else one matching their country, else USD
+ * (or LKR when no exchange rate is stored). The page and the PDF both use this, so they agree.
+ */
+export function resolveCurrency(input: {
+  cookie: string | null | undefined;
+  country: string | null | undefined;
+  hasRates: boolean;
+}): Currency {
+  return (
+    parseCurrency(input.cookie) ??
+    currencyFromCountry(input.country) ??
+    (input.hasRates ? "USD" : "LKR")
+  );
 }
 
 export function lkrPerUnit(currency: Currency, rates: ExchangeRates | null): number | null {
