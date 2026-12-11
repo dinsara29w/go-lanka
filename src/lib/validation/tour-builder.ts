@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { BOARD_TYPES, BUDGET_TIERS } from "@/lib/tour-builder";
+import { travelDateSchema } from "@/lib/validation/travel-date";
 
 export type { BoardType, BudgetTier } from "@/lib/tour-builder";
 
@@ -56,7 +57,7 @@ export const quoteRequestSchema = z
   .object({
     sessionId: z.string().uuid(),
     reference: z.string().trim().min(6).max(40),
-    travelDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    travelDate: travelDateSchema,
     name: z.string().trim().min(1).max(200),
     email: z.string().trim().toLowerCase().email().max(320),
     phone: z.string().trim().min(5).max(50),

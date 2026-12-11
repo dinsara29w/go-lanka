@@ -50,7 +50,7 @@ const car: VehicleRate = {
   name: "Car",
   mode: "driver",
   minPax: 1,
-  maxPax: 3,
+  maxPax: 4,
   perKmRateLkr: 180,
   dailyRateLkr: 0,
   includedKmPerDay: 0,
@@ -213,5 +213,41 @@ describe("itinerary PDF", () => {
     });
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
     expect(pdf.length).toBeGreaterThan(1000);
+  });
+});
+
+describe("vehicle seats on the client rate card", () => {
+  const seats = (name: string, mode: "driver" | "self_drive", maxPax: number): VehicleRate => ({
+    id: `${name}-${mode}`,
+    name,
+    mode,
+    minPax: 1,
+    maxPax,
+    perKmRateLkr: 100,
+    dailyRateLkr: 0,
+    includedKmPerDay: 0,
+  });
+  const card = [
+    seats("Tuk tuk", "driver", 3),
+    seats("Car", "driver", 4),
+    seats("Van", "driver", 9),
+    seats("Bus", "driver", 30),
+    seats("Bike", "self_drive", 2),
+    seats("Tuk tuk", "self_drive", 3),
+    seats("Car", "self_drive", 4),
+  ];
+  const names = (mode: "driver" | "self_drive", party: number) =>
+    vehiclesForParty(card, mode, party).map((vehicle) => vehicle.name);
+
+  it("offers a tuk tuk for 3 and a car for 4", () => {
+    expect(names("driver", 3)).toEqual(["Tuk tuk", "Car", "Van", "Bus"]);
+    expect(names("driver", 4)).toEqual(["Car", "Van", "Bus"]);
+    expect(names("self_drive", 3)).toEqual(["Tuk tuk", "Car"]);
+    expect(names("self_drive", 4)).toEqual(["Car"]);
+  });
+
+  it("falls back to the team when nothing seats the group", () => {
+    expect(names("self_drive", 5)).toEqual([]);
+    expect(names("driver", 31)).toEqual([]);
   });
 });

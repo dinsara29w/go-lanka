@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { strings } from "@/content/strings";
-import { currencyFromCountry, parseCurrency, type Currency } from "@/lib/currency";
+import { resolveCurrency } from "@/lib/currency";
 import { getSiteUrl, SITE_NAME } from "@/lib/site";
 import { DEFAULT_WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { getLatestExchangeRates } from "@/server/repositories/exchange-rates";
@@ -22,10 +22,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   ]);
   const socialLinks = Object.values(settings?.socials ?? {});
   const country = headerStore.get("cf-ipcountry") ?? headerStore.get("x-vercel-ip-country") ?? null;
-  const currency: Currency =
-    parseCurrency(cookieStore.get("currency")?.value) ??
-    currencyFromCountry(country) ??
-    (rates ? "USD" : "LKR");
+  const currency = resolveCurrency({
+    cookie: cookieStore.get("currency")?.value,
+    country,
+    hasRates: Boolean(rates),
+  });
 
   const travelAgency = {
     "@context": "https://schema.org",

@@ -1,16 +1,13 @@
 import { z } from "zod";
 
-const dateString = z
-  .string()
-  .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid travel date.");
+import { travelDateSchema } from "@/lib/validation/travel-date";
 
 export const bookingFormSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(200),
   email: z.string().trim().toLowerCase().email("Please enter a valid email address.").max(320),
   phone: z.string().trim().min(1, "Please enter a phone number.").max(50),
   country: z.string().trim().min(1, "Please enter your country.").max(100),
-  travelDate: dateString,
+  travelDate: travelDateSchema,
   adults: z.number().int().min(1, "At least one adult is required.").max(30),
   children: z.number().int().min(0).max(20),
   message: z.string().trim().max(5000).optional(),

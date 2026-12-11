@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { strings } from "@/content/strings";
+import { resolveCurrency } from "@/lib/currency";
+import { getLatestExchangeRates } from "@/server/repositories/exchange-rates";
 import { tourBuilderRequestSchema } from "@/lib/validation/tour-builder";
 import { getPublicPool } from "@/server/db/pools";
 import { getLogger } from "@/server/security/logger";
@@ -74,6 +76,14 @@ export async function POST(request: Request) {
     return json({ ok: false, message: strings.tourBuilder.api.verificationFailed }, 400);
   }
 
+  // The PDF uses the same currency the visitor sees on the site.
+  const rates = await getLatestExchangeRates().catch(() => null);
+  const currency = resolveCurrency({
+    cookie: readCookie(request.headers.get("cookie"), "currency"),
+    country: request.headers.get("cf-ipcountry") ?? request.headers.get("x-vercel-ip-country"),
+    hasRates: Boolean(rates),
+  });
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -94,6 +104,7 @@ export async function POST(request: Request) {
           quiz: parsed.data,
           ipHash: metadata.ipHash,
           requestId: metadata.requestId,
+          currency,
           onProgress: (stage) => send({ type: "progress", stage }),
         });
         send({ type: "result", result });
@@ -136,4 +147,12 @@ export async function POST(request: Request) {
       "X-Accel-Buffering": "no",
     },
   });
+}
+
+function readCookie(header: string | null, name: string): string | null {
+  for (const part of (header ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(value.join("="));
+  }
+  return null;
 }
