@@ -5,6 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { isLocalSiteUrl } from "@/lib/site";
+import { toWhatsAppDigits } from "@/lib/whatsapp";
 import { getServerEnv } from "@/server/env";
 import { getLogger } from "@/server/security/logger";
 
@@ -18,7 +19,7 @@ export type WhatsAppMessage = {
 };
 
 export function normalizeWhatsAppNumber(value: string): string | null {
-  const digits = value.replace(/[^\d]/g, "");
+  const digits = toWhatsAppDigits(value) ?? "";
   if (digits.length < 7 || digits.length > 20) return null;
   return digits;
 }

@@ -86,9 +86,13 @@ export function TourBuilderExperience({
   const [children, setChildren] = useState(0);
   const [notes, setNotes] = useState("");
   const mode: VehicleMode = selfDrive ? "self_drive" : "driver";
-  const fittingVehicles = vehicles
-    .filter((vehicle) => vehicle.mode === mode && vehicle.maxPax >= adults + children)
+  const partySize = adults + children;
+  // Every vehicle of this mode is listed; the ones too small for the group are shown greyed out
+  // so travellers can see why a vehicle is not selectable instead of wondering where it went.
+  const modeVehicles = vehicles
+    .filter((vehicle) => vehicle.mode === mode)
     .sort((a, b) => a.maxPax - b.maxPax);
+  const fittingVehicles = modeVehicles.filter((vehicle) => vehicle.maxPax >= partySize);
   // Keep the traveller's pick while it still fits; otherwise default to the smallest that does.
   const vehicleId =
     fittingVehicles.find((vehicle) => vehicle.id === pickedVehicleId)?.id ??
@@ -112,8 +116,8 @@ export function TourBuilderExperience({
     );
   }
 
-  function changeDays(next: number) {
-    const safe = Math.min(Math.max(next, 1), 21);
+  function changeDays(next: number | string) {
+    const safe = clampInt(next, 1, 21, 1);
     setDays(safe);
     setNights(Math.max(safe - 1, 0));
   }
@@ -305,7 +309,7 @@ export function TourBuilderExperience({
                   min={1}
                   max={21}
                   value={days}
-                  onChange={(event) => changeDays(Number(event.target.value))}
+                  onChange={(event) => changeDays(event.target.value)}
                   className={inputClass}
                 />
               </div>
@@ -317,9 +321,9 @@ export function TourBuilderExperience({
                   id="builder-nights"
                   type="number"
                   min={0}
-                  max={21}
+                  max={days}
                   value={nights}
-                  onChange={(event) => setNights(Number(event.target.value))}
+                  onChange={(event) => setNights(clampInt(event.target.value, 0, days, 0))}
                   className={inputClass}
                 />
               </div>
@@ -350,7 +354,7 @@ export function TourBuilderExperience({
                   min={1}
                   max={10}
                   value={adults}
-                  onChange={(event) => setAdults(Number(event.target.value))}
+                  onChange={(event) => setAdults(clampInt(event.target.value, 1, 10, 1))}
                   className={inputClass}
                 />
               </div>
@@ -364,7 +368,7 @@ export function TourBuilderExperience({
                   min={0}
                   max={10}
                   value={children}
-                  onChange={(event) => setChildren(Number(event.target.value))}
+                  onChange={(event) => setChildren(clampInt(event.target.value, 0, 10, 0))}
                   className={inputClass}
                 />
               </div>
@@ -446,48 +450,64 @@ export function TourBuilderExperience({
                   </button>
                 ))}
               </div>
-              {fittingVehicles.length > 0 ? (
+              {modeVehicles.length > 0 ? (
                 <div
                   role="radiogroup"
                   aria-label={strings.tourBuilder.vehicle}
                   className="mt-3 grid gap-2.5 sm:grid-cols-2"
                 >
-                  {fittingVehicles.map((vehicle) => (
-                    <label
-                      key={vehicle.id}
-                      className={cn(
-                        "flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm transition-colors",
-                        vehicleId === vehicle.id
-                          ? "border-brand bg-tint"
-                          : "border-line bg-white hover:border-brand",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="vehicle"
-                        className="mt-1 accent-brand"
-                        checked={vehicleId === vehicle.id}
-                        onChange={() => setPickedVehicleId(vehicle.id)}
-                      />
-                      <span>
-                        <span className="block font-semibold text-ink">
-                          {vehicle.name}{" "}
-                          <span className="font-normal text-stone">
-                            · {strings.tourBuilder.seats.replace("{n}", String(vehicle.maxPax))}
+                  {modeVehicles.map((vehicle) => {
+                    const fits = vehicle.maxPax >= partySize;
+                    return (
+                      <label
+                        key={vehicle.id}
+                        className={cn(
+                          "flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm transition-colors",
+                          !fits
+                            ? "cursor-not-allowed border-line bg-page opacity-55"
+                            : vehicleId === vehicle.id
+                              ? "cursor-pointer border-brand bg-tint"
+                              : "cursor-pointer border-line bg-white hover:border-brand",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="vehicle"
+                          className="mt-1 accent-brand"
+                          disabled={!fits}
+                          checked={fits && vehicleId === vehicle.id}
+                          onChange={() => setPickedVehicleId(vehicle.id)}
+                        />
+                        <span>
+                          <span className="block font-semibold text-ink">
+                            {vehicle.name}{" "}
+                            <span className="font-normal text-stone">
+                              · {strings.tourBuilder.seats.replace("{n}", String(vehicle.maxPax))}
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block text-xs text-stone">
+                            {fits ? (
+                              <VehicleRateText vehicle={vehicle} />
+                            ) : (
+                              strings.tourBuilder.tooSmall.replace("{n}", String(partySize))
+                            )}
                           </span>
                         </span>
-                        <span className="mt-0.5 block text-xs text-stone">
-                          <VehicleRateText vehicle={vehicle} />
-                        </span>
-                      </span>
-                    </label>
-                  ))}
+                      </label>
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="mt-3 rounded-xl border border-dashed border-line bg-page p-3.5 text-sm text-stone">
                   {strings.tourBuilder.noVehicleFits}
                 </p>
               )}
+              {modeVehicles.length > 0 && fittingVehicles.length === 0 ? (
+                <p className="mt-3 rounded-xl border border-dashed border-line bg-page p-3.5 text-sm text-stone">
+                  {strings.tourBuilder.noVehicleFits}
+                  {selfDrive ? ` ${strings.tourBuilder.tryDriver}` : ""}
+                </p>
+              ) : null}
               <p className="mt-1.5 text-xs text-stone">
                 {selfDrive ? strings.tourBuilder.selfDriveHint : strings.tourBuilder.driverHint}
               </p>
@@ -606,6 +626,13 @@ export function TourBuilderExperience({
       </aside>
     </div>
   );
+}
+
+/** Whole number inside [min, max]; blank, decimals, NaN and out-of-range input never reach state. */
+function clampInt(value: number | string, min: number, max: number, fallback: number): number {
+  const parsed = typeof value === "number" ? value : Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(Math.max(Math.trunc(parsed), min), max);
 }
 
 function VehicleRateText({ vehicle }: { vehicle: PublicVehicleOption }) {
@@ -788,6 +815,10 @@ function QuoteContactForm({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [dateBounds] = useState(() => ({
+    min: new Date().toISOString().slice(0, 10),
+    max: new Date(Date.now() + 3 * 365 * 86_400_000).toISOString().slice(0, 10),
+  }));
 
   if (!siteKey) {
     return <p className="text-sm text-destructive">{strings.tourBuilder.verificationError}</p>;
@@ -922,6 +953,8 @@ function QuoteContactForm({
               id="quote-date"
               type="date"
               required
+              min={dateBounds.min}
+              max={dateBounds.max}
               value={travelDate}
               onChange={(event) => setTravelDate(event.target.value)}
               className={inputClass}

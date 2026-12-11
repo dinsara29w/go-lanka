@@ -321,6 +321,8 @@ export const strings = {
     kmIncluded: "{km} km/day included",
     noVehicleFits:
       "None of our vehicles seats your whole group. The team will confirm transport with you.",
+    tooSmall: "Too small for {n} travellers",
+    tryDriver: 'Choose "With a driver" to see larger vehicles.',
     perNight: "per person / night",
     hotelRateNote: "Hotel rates include breakfast. Children pay a reduced rate.",
     notes: "Anything else?",
